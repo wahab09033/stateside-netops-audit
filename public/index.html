@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stateside | Proactive Splunk Log &amp; Firewall Audit Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --st-white: #FFFFFF;
+      --st-off: #F7F7F7;
+      --st-black: #000000;
+      --st-muted: #5A5A5A;
+      --st-border: #E2E2E2;
+      --st-cobalt: #0F03FB;
+      --st-gold: #CDA349;
+      --st-dark: #171717;
+      --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+      --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #F7F7F7;
+      color: #000000;
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .font-compressed {
+      font-family: var(--font-display);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* Exact stateside.agency Light Mode (#FFFFFF / #F7F7F7) + Cobalt (#0F03FB) & Gold (#CDA349) Refractive Stage */
+    .glass-stage {
+      position: relative;
+      min-height: 100vh;
+      background: #F7F7F7;
+      overflow-x: hidden;
+    }
+
+    .refraction-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .aura-cobalt-top {
+      position: absolute;
+      top: -90px;
+      right: 4%;
+      width: 54vw;
+      max-width: 740px;
+      height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 42%, rgba(15, 3, 251, 0.22) 0%, rgba(110, 103, 253, 0.12) 48%, rgba(255, 255, 255, 0) 76%);
+      filter: blur(30px);
+    }
+
+    .aura-gold-left {
+      position: absolute;
+      top: 32%;
+      left: -6%;
+      width: 48vw;
+      max-width: 640px;
+      height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, rgba(205, 163, 73, 0.26) 0%, rgba(205, 163, 73, 0.09) 48%, rgba(255, 255, 255, 0) 78%);
+      filter: blur(32px);
+    }
+
+    .refraction-ribbon {
+      position: absolute;
+      top: 155px;
+      left: -10%;
+      width: 120%;
+      height: 108px;
+      background: linear-gradient(90deg, rgba(15, 3, 251, 0) 0%, rgba(15, 3, 251, 0.18) 28%, rgba(225, 207, 255, 0.45) 52%, rgba(205, 163, 73, 0.24) 78%, rgba(255, 255, 255, 0) 100%);
+      transform: rotate(-6deg);
+    }
+
+    .refraction-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.055) 1px, transparent 1px);
+      background-size: 76px 76px;
+      mask-image: radial-gradient(ellipse 88% 78% at 50% 35%, black 30%, transparent 100%);
+    }
+
+    .shell {
+      position: relative;
+      z-index: 10;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 68px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Authentic Light-Mode S.E.E. Frosted Liquid Glass */
+    .liquid-glass {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.58) 55%, rgba(246, 246, 246, 0.74) 100%);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      border-radius: 20px;
+      box-shadow:
+        0 12px 36px rgba(0, 0, 0, 0.06),
+        0 1px 2px rgba(0, 0, 0, 0.05),
+        inset 0 1px 1px rgba(255, 255, 255, 0.98);
+    }
+
+    .liquid-glass-elevated {
+      background: linear-gradient(150deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.64) 55%, rgba(246, 246, 246, 0.78) 100%);
+      backdrop-filter: blur(30px) saturate(190%);
+      -webkit-backdrop-filter: blur(30px) saturate(190%);
+      border: 1px solid #E2E2E2;
+      border-radius: 20px;
+      box-shadow:
+        0 16px 44px rgba(0, 0, 0, 0.08),
+        inset 0 1px 1px rgba(255, 255, 255, 0.98);
+    }
+
+    .liquid-glass-cell {
+      background: rgba(255, 255, 255, 0.70);
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      border: 1px solid #E2E2E2;
+      border-radius: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    }
+
+    .liquid-pill {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px) saturate(175%);
+      -webkit-backdrop-filter: blur(18px) saturate(175%);
+      border: 1px solid #D8D8D8;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    }
+
+    /* Header */
+    .topbar {
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 14px; }
+    .brand-mark { display: inline-flex; align-items: center; gap: 7px; font-size: 22px; font-weight: 800; color: #000000; }
+    .divider-v { width: 1px; height: 22px; background: #D1D1D1; }
+    .brand-eyebrow { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #0F03FB; }
+    .brand-sub { font-size: 12px; color: #5A5A5A; }
+
+    .status-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card { padding: 20px; }
+    .kpi-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #5A5A5A; margin-bottom: 6px; }
+    .kpi-value { font-size: 34px; font-weight: 800; line-height: 1.05; color: #000000; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; color: #5A5A5A; margin-top: 6px; }
+
+    .tab-dock { padding: 6px; display: inline-flex; gap: 4px; overflow-x: auto; max-width: 100%; }
+
+    .tab-pill {
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 999px;
+      color: #2A2A2A;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-pill:hover { color: #0F03FB; background: rgba(15, 3, 251, 0.07); }
+    .tab-pill.active { color: #FFFFFF; background: #0F03FB; box-shadow: 0 6px 18px rgba(15, 3, 251, 0.28); }
+
+    .filter-bar {
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .pill-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .filter-pill {
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid #D1D1D1;
+      background: rgba(255, 255, 255, 0.74);
+      color: #2A2A2A;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-pill:hover { border-color: #0F03FB; color: #0F03FB; }
+    .filter-pill.active { background: #000000; color: #FFFFFF; border-color: #000000; }
+
+    .btn-stateside {
+      font-family: var(--font-body);
+      background: #FFFFFF;
+      color: #0F03FB;
+      border: 1.5px solid #0F03FB;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 20px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-stateside:hover {
+      background: #0F03FB;
+      color: #FFFFFF;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(15, 3, 251, 0.28);
+    }
+
+    .split-12 {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+    .col-5 { grid-column: span 5 / span 5; }
+    .col-7 { grid-column: span 7 / span 7; }
+    .col-6 { grid-column: span 6 / span 6; }
+
+    .pane { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+    .pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #E2E2E2;
+    }
+
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+
+    .event-card {
+      width: 100%;
+      text-align: left;
+      padding: 15px;
+      border-radius: 16px;
+      border: 1px solid #E2E2E2;
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .event-card:hover { background: rgba(255, 255, 255, 0.94); border-color: #0F03FB; transform: translateY(-1px); }
+    .event-card.selected {
+      background: rgba(15, 3, 251, 0.07);
+      border-color: #0F03FB;
+      box-shadow: 0 8px 24px rgba(15, 3, 251, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-cobalt { background: #0F03FB; color: #FFFFFF; }
+    .badge-gold-dark { background: #171717; color: #CDA349; }
+    .badge-neutral { background: #F6F6F6; border: 1px solid #D1D1D1; color: #000000; }
+
+    .code-dark {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      background: #171717;
+      border: 1px solid #2E2E2E;
+      border-radius: 14px;
+      color: #FFFFFF;
+      padding: 15px;
+      margin: 0;
+      overflow-x: auto;
+    }
+
+    textarea.code-dark {
+      width: 100%;
+      min-height: 170px;
+      resize: vertical;
+      outline: none;
+    }
+    textarea.code-dark:focus { border-color: #0F03FB; }
+
+    .diff-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12.5px; }
+    th { padding: 11px 12px 11px 0; border-bottom: 1px solid #E2E2E2; color: #5A5A5A; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+    td { padding: 13px 12px 13px 0; border-bottom: 1px solid #E2E2E2; color: #000000; }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .col-5, .col-7, .col-6 { grid-column: span 12 / span 12; }
+      .diff-inputs { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 719px) {
+      .shell { padding: 16px 14px 88px; gap: 14px; }
+      .divider-v { display: none; }
+      .kpi-value { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glass-stage">
+    <div class="refraction-backdrop" aria-hidden="true">
+      <div class="aura-cobalt-top"></div>
+      <div class="aura-gold-left"></div>
+      <div class="refraction-ribbon"></div>
+      <div class="refraction-grid"></div>
+    </div>
+
+    <div class="shell">
+      <header class="liquid-glass topbar">
+        <div class="brand-group">
+          <span class="brand-mark font-compressed"><span>&#9733;</span> STATESIDE</span>
+          <div class="divider-v"></div>
+          <div>
+            <div class="brand-eyebrow">NETWORK AUTOMATION &amp; SPLUNK AUDIT</div>
+            <div class="brand-sub">Proactive L2-L7 Log Hunting, Firewall Pre/Post-Change Diffs &amp; Enterprise Compliance</div>
+          </div>
+        </div>
+        <div class="status-group">
+          <span class="liquid-pill" style="padding: 6px 14px; font-size: 12px; font-weight: 700; color: #0F03FB;">PAN-OS | FORTINET | CISCO | F5</span>
+          <span class="badge badge-gold-dark" style="padding: 7px 14px;">SPLUNK LIVE STREAM</span>
+        </div>
+      </header>
+
+      <section class="kpi-grid">
+        <div class="liquid-glass kpi-card">
+          <div class="kpi-label">Splunk Events Scanned</div>
+          <div class="kpi-value tabular-nums" id="kpi-events">48,920</div>
+          <div class="kpi-sub">Retail &amp; Enterprise edge firewalls</div>
+        </div>
+        <div class="liquid-glass kpi-card" style="border-color: rgba(15, 3, 251, 0.35);">
+          <div class="kpi-label" style="color: #0F03FB;">Proactive Drops Caught</div>
+          <div class="kpi-value tabular-nums" style="color: #0F03FB;" id="kpi-drops">3</div>
+          <div class="kpi-sub">Detected before store outage ticket</div>
+        </div>
+        <div class="liquid-glass kpi-card" style="border-color: rgba(205, 163, 73, 0.55);">
+          <div class="kpi-label" style="color: #8C6A22;">Config Drifts Flagged</div>
+          <div class="kpi-value tabular-nums" id="kpi-drifts">2</div>
+          <div class="kpi-sub">Pre/Post change window diffs</div>
+        </div>
+        <div class="liquid-glass kpi-card">
+          <div class="kpi-label">Mean Triage Time</div>
+          <div class="kpi-value tabular-nums" id="kpi-mttr">&lt; 4 min</div>
+          <div class="kpi-sub">Down from 45m manual log grep</div>
+        </div>
+      </section>
+
+      <div>
+        <nav class="liquid-pill tab-dock" role="tablist">
+          <button class="tab-pill active" data-tab="splunk" role="tab" aria-selected="true">1. Splunk L2-L7 Log Hunter</button>
+          <button class="tab-pill" data-tab="diff" role="tab" aria-selected="false">2. Pre/Post Firewall Diff</button>
+          <button class="tab-pill" data-tab="audit" role="tab" aria-selected="false">3. Compliance Audit Tickets</button>
+        </nav>
+      </div>
+
+      <!-- TAB 1 -->
+      <main id="panel-splunk" class="stack-sm" style="gap: 20px;">
+        <div class="liquid-glass filter-bar">
+          <div class="pill-row" id="vendor-filters">
+            <button class="filter-pill active" data-vendor="ALL">All Vendors</button>
+            <button class="filter-pill" data-vendor="Palo Alto">Palo Alto PAN-OS</button>
+            <button class="filter-pill" data-vendor="Fortinet">Fortinet FortiGate</button>
+            <button class="filter-pill" data-vendor="Cisco">Cisco Catalyst/ASA</button>
+            <button class="filter-pill" data-vendor="F5">F5 BIG-IP LTM</button>
+          </div>
+          <span style="font-size: 12px; font-weight: 500; color: #5A5A5A;">Hunts anomalous packet drops across retail &amp; enterprise sites before users call</span>
+        </div>
+
+        <div class="split-12">
+          <div class="col-5 liquid-glass-elevated pane">
+            <div class="pane-header">
+              <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;">ANOMALOUS SYSLOG STREAM</span>
+              <span class="tabular-nums" style="font-size: 12px; font-weight: 600; color: #5A5A5A;" id="event-count">Loading...</span>
+            </div>
+            <div id="event-list" class="stack-sm"></div>
+          </div>
+
+          <div class="col-7 liquid-glass-elevated pane" id="event-detail"></div>
+        </div>
+      </main>
+
+      <!-- TAB 2 -->
+      <section id="panel-diff" class="hidden">
+        <div class="split-12">
+          <div class="col-6 liquid-glass-elevated pane">
+            <div>
+              <div class="brand-eyebrow">CHANGE WINDOW AUTOMATION</div>
+              <h2 style="margin: 4px 0 0; font-size: 17px; font-weight: 800;">Pre-Change vs. Post-Change Capture Diff</h2>
+              <p style="margin: 6px 0 0; font-size: 12.5px; color: #5A5A5A;">Server-side diff engine catches unintended any/any allows, deleted Telnet blocks, and weakened IPsec ciphers.</p>
+            </div>
+            <div class="pill-row">
+              <button type="button" class="filter-pill diff-preset" data-preset="pan">Palo Alto Retail POS Rule</button>
+              <button type="button" class="filter-pill diff-preset" data-preset="forti">FortiGate Branch VPN</button>
+              <button type="button" class="filter-pill diff-preset" data-preset="clean">Clean Change Window</button>
+            </div>
+            <div class="diff-inputs">
+              <div>
+                <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #5A5A5A; margin-bottom: 6px;">Pre-Change Capture</div>
+                <textarea id="pre-config" class="code-dark" spellcheck="false"></textarea>
+              </div>
+              <div>
+                <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #5A5A5A; margin-bottom: 6px;">Post-Change Capture</div>
+                <textarea id="post-config" class="code-dark" spellcheck="false"></textarea>
+              </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end;">
+              <button type="button" id="run-diff-btn" class="btn-stateside">Run Automated Diff Audit</button>
+            </div>
+          </div>
+
+          <div class="col-6 liquid-glass-elevated pane" id="diff-output"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3 -->
+      <section id="panel-audit" class="hidden">
+        <div class="liquid-glass-elevated pane">
+          <div class="pane-header" style="flex-wrap: wrap; gap: 12px;">
+            <div>
+              <div class="brand-eyebrow">AUTO-GENERATED REMEDIATION QUEUE</div>
+              <h2 style="margin: 4px 0 0; font-size: 17px; font-weight: 800;">Security &amp; Change Compliance Tickets</h2>
+            </div>
+            <span class="badge badge-gold-dark" style="padding: 6px 14px;">PCI-DSS &amp; SOC 2 MAPPED</span>
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticket ID</th>
+                  <th>Device / Stack</th>
+                  <th>Finding</th>
+                  <th>Layer</th>
+                  <th>Severity</th>
+                </tr>
+              </thead>
+              <tbody id="tickets-body" class="tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const DIFF_PRESETS = {
+      pan: {
+        pre: `rule allow-pos-settlement { from retail-pos; to untrust; port 443; action allow; }\nrule block-legacy-telnet { from any; to any; port 23; action deny; }\nrule cleanup-deny-all { from any; to any; action deny; }`,
+        post: `rule allow-pos-settlement { from retail-pos; to untrust; port 443; action allow; }\nrule temp-vendor-debug { from any; to retail-pos; port any; action allow; }\nrule cleanup-deny-all { from any; to any; action deny; }`
+      },
+      forti: {
+        pre: `set dpd-retrycount 3\nset tcp-mss 1360\nset proposal aes256-sha256`,
+        post: `set dpd-retrycount 3\nset tcp-mss 1500\nset proposal aes128-sha1`
+      },
+      clean: {
+        pre: `rule allow-pos-settlement { from retail-pos; to untrust; port 443; action allow; }\nrule block-legacy-telnet { from any; to any; port 23; action deny; }`,
+        post: `rule allow-pos-settlement { from retail-pos; to untrust; port 443; action allow; }\nrule block-legacy-telnet { from any; to any; port 23; action deny; }\nrule allow-splunk-hec { from sec-net; to splunk-core; port 8088; action allow; }`
+      }
+    };
+
+    let activeVendor = "ALL";
+    let selectedEventId = null;
+    let events = [];
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    async function loadEvents() {
+      const res = await fetch(`/api/events?vendor=${encodeURIComponent(activeVendor)}`);
+      const data = await res.json();
+      if (!res.ok) return;
+
+      document.getElementById("kpi-events").textContent = data.metrics.eventsScanned.toLocaleString();
+      document.getElementById("kpi-drops").textContent = data.metrics.proactiveDropsCaught;
+      document.getElementById("kpi-drifts").textContent = data.metrics.configDriftsFlagged;
+      document.getElementById("kpi-mttr").textContent = data.metrics.meanTriageTime;
+
+      events = data.items || [];
+      document.getElementById("event-count").textContent = `${events.length} shown`;
+      if (!events.some((e) => e.id === selectedEventId)) {
+        selectedEventId = events[0]?.id || null;
+      }
+      renderEvents();
+    }
+
+    function renderEvents() {
+      const listEl = document.getElementById("event-list");
+      listEl.innerHTML = events.map((e) => `
+        <button type="button" class="event-card ${e.id === selectedEventId ? "selected" : ""}" data-id="${escapeHtml(e.id)}">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+            <span class="badge ${e.severity === "CRITICAL" ? "badge-cobalt" : "badge-gold-dark"}">${escapeHtml(e.severity)}</span>
+            <span class="tabular-nums" style="font-size: 12px; font-family: monospace; color: #5A5A5A;">${escapeHtml(e.count)}</span>
+          </div>
+          <div style="font-size: 13.5px; font-weight: 700; color: #000000;">${escapeHtml(e.title)}</div>
+          <div style="font-size: 12px; color: #5A5A5A; margin-top: 2px;">${escapeHtml(e.vendor)} | ${escapeHtml(e.device)} | ${escapeHtml(e.layer)}</div>
+        </button>
+      `).join("");
+
+      listEl.querySelectorAll(".event-card").forEach((el) => {
+        el.addEventListener("click", () => {
+          selectedEventId = el.dataset.id;
+          renderEvents();
+        });
+      });
+
+      const current = events.find((e) => e.id === selectedEventId) || events[0];
+      if (!current) return;
+
+      document.getElementById("event-detail").innerHTML = `
+        <div class="pane-header" style="align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span class="badge ${current.severity === "CRITICAL" ? "badge-cobalt" : "badge-gold-dark"}">${escapeHtml(current.severity)}</span>
+              <span class="badge badge-neutral">${escapeHtml(current.vendor)}</span>
+              <span style="font-size: 12px; font-family: monospace; color: #5A5A5A;">${escapeHtml(current.device)}</span>
+            </div>
+            <h3 style="margin: 0; font-size: 17px; font-weight: 800; color: #000000;">${escapeHtml(current.title)}</h3>
+          </div>
+          <div class="liquid-glass-cell" style="padding: 10px 14px; text-align: right;">
+            <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #5A5A5A;">OSI Layer</div>
+            <div style="font-size: 12.5px; font-weight: 800; color: #0F03FB; margin-top: 2px;">${escapeHtml(current.layer)}</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">SPLUNK PROACTIVE HUNT QUERY</div>
+          <pre class="code-dark"><code>${escapeHtml(current.splQuery)}</code></pre>
+        </div>
+
+        <div>
+          <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">PARSED SYSLOG PAYLOAD</div>
+          <pre class="code-dark"><code>${escapeHtml(current.rawJson)}</code></pre>
+        </div>
+
+        <div>
+          <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #0F03FB; margin-bottom: 8px;">AUTOMATED REMEDIATION COMMAND</div>
+          <pre class="code-dark" style="border-color: #CDA349;"><code>${escapeHtml(current.remediation)}</code></pre>
+        </div>
+      `;
+    }
+
+    async function runDiff() {
+      const preConfig = document.getElementById("pre-config").value || "";
+      const postConfig = document.getElementById("post-config").value || "";
+      const res = await fetch("/api/diff", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ preConfig, postConfig })
+      });
+      const report = await res.json();
+      const hasRisk = report.riskCount > 0;
+
+      const diffLines = [
+        ...(report.removed || []).map((l) => `- ${l}`),
+        ...(report.added || []).map((l) => `+ ${l}`)
+      ];
+
+      document.getElementById("diff-output").innerHTML = `
+        <div class="pane-header">
+          <div>
+            <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #5A5A5A;">Server-Side Change Audit Verdict</div>
+            <div style="font-size: 17px; font-weight: 800; margin-top: 3px; color: ${hasRisk ? "#0F03FB" : "#000000"};">
+              ${hasRisk ? `DRIFT DETECTED (${report.riskCount} POLICY ALERTS)` : "CLEAN CHANGE WINDOW"}
+            </div>
+          </div>
+          <span class="badge ${hasRisk ? "badge-cobalt" : "badge-gold-dark"}">${hasRisk ? "ROLLBACK ADVISED" : "APPROVED"}</span>
+        </div>
+        ${hasRisk ? `
+          <div class="stack-sm">
+            ${report.risks.map((r) => `<div class="liquid-glass-cell" style="padding: 13px; font-size: 12.5px; font-weight: 600; border-color: #0F03FB; background: rgba(15,3,251,0.06);">${escapeHtml(r)}</div>`).join("")}
+          </div>
+        ` : `<div class="liquid-glass-cell" style="padding: 14px; font-size: 12.5px; font-weight: 600;">Zero policy violations or weak ciphers detected across this change window.</div>`}
+        <div>
+          <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #5A5A5A; margin-bottom: 6px;">Line-Level Config Diff</div>
+          <pre class="code-dark"><code>${escapeHtml(diffLines.length ? diffLines.join("\n") : "No line changes.")}</code></pre>
+        </div>
+      `;
+    }
+
+    async function loadTickets() {
+      const res = await fetch("/api/tickets");
+      const data = await res.json();
+      document.getElementById("tickets-body").innerHTML = (data.tickets || []).map((t) => `
+        <tr>
+          <td style="font-family: monospace; font-weight: 700; color: #0F03FB;">${escapeHtml(t.id)}</td>
+          <td style="font-weight: 700;">${escapeHtml(t.device)}</td>
+          <td>${escapeHtml(t.finding)}</td>
+          <td style="font-family: monospace;">${escapeHtml(t.layer)}</td>
+          <td><span class="badge ${t.severity === "CRITICAL" ? "badge-cobalt" : "badge-gold-dark"}">${escapeHtml(t.severity)}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    document.querySelectorAll(".tab-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-pill").forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        ["splunk", "diff", "audit"].forEach((id) => {
+          document.getElementById(`panel-${id}`).classList.toggle("hidden", id !== btn.dataset.tab);
+        });
+      });
+    });
+
+    document.querySelectorAll("#vendor-filters .filter-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#vendor-filters .filter-pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeVendor = btn.dataset.vendor;
+        loadEvents();
+      });
+    });
+
+    document.querySelectorAll(".diff-preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = DIFF_PRESETS[btn.dataset.preset];
+        document.getElementById("pre-config").value = p.pre;
+        document.getElementById("post-config").value = p.post;
+        runDiff();
+      });
+    });
+
+    document.getElementById("run-diff-btn").addEventListener("click", runDiff);
+
+    loadEvents();
+    loadTickets();
+    document.getElementById("pre-config").value = DIFF_PRESETS.pan.pre;
+    document.getElementById("post-config").value = DIFF_PRESETS.pan.post;
+    runDiff();
+  </script>
+</body>
+</html>

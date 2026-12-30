@@ -1,0 +1,14 @@
+{
+  "name": "stateside-netops-audit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Proactive Splunk L2-L7 log hunter, pre/post firewall config diff auditor, and enterprise compliance ticket queue for Stateside Agency.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/security.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
